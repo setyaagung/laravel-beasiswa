@@ -17,14 +17,14 @@ class AuthController extends Controller
     {
         $validated = $request->validate([
             'email' => 'required|email',
-            'password' => 'required',
+            'password' => 'required'
             //'captcha' => 'required|captcha'
         ]);
 
         // Attempt to authenticate the user (email and password only)
-        $credentials = $request->only('email', 'password');
+        // $credentials = $request->only('email', 'password');
 
-        if (Auth::attempt($credentials)) {
+        if (Auth::attempt($validated)) {
             $user = Auth::user();
             if ($user->role == 'admin') {
                 return redirect('admin/dashboard');

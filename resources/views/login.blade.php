@@ -87,12 +87,15 @@
                                 </div>
                             </div>
                             <div class="mb-3">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="remember-me" checked>
-                                    <label class="form-check-label" for="remember-me">
-                                        Remember Me
-                                    </label>
-                                </div>
+                                <label for="captcha" class="form-label">Captcha</label> <br>
+                                <img src="{!! captcha_src('math') !!}" class="mb-2" alt="captcha">
+                                <input type="captcha" class="form-control @error('captcha') is-invalid @enderror"
+                                    id="captcha" name="captcha">
+                                @error('captcha')
+                                <span class="invalid-feedback" role="alert">
+                                    <strong>{{ $message }}</strong>
+                                </span>
+                                @enderror
                             </div>
                             <div class="mb-3">
                                 <button type="submit" class="btn btn-primary d-grid w-100" type="submit">Sign

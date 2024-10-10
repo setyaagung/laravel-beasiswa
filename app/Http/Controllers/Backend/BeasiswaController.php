@@ -40,35 +40,9 @@ class BeasiswaController extends Controller
         $validated = $request->validate([
             'nama' => 'required',
             'tahun_ajaran_id' => 'required|unique:beasiswa',
-            'subkriteria_id' => 'nullable|array',
-            'subkriteria_id.*' => 'nullable'
         ]);
         try {
-            $beasiswa = Beasiswa::create($validated);
-            if ($request->subkriteria_id) {
-                foreach ($request->subkriteria_id as $index) {
-                    if ($index) {
-                        $subkriteria = Subkriteria::findOrFail($index);
-                        KriteriaBeasiswa::create([
-                            'beasiswa_id' => $beasiswa->id,
-                            'kriteria_id' => $subkriteria->kriteria_id,
-                            'subkriteria_id' => $index,
-                        ]);
-                    } else {
-                        KriteriaBeasiswa::create([
-                            'beasiswa_id' => $beasiswa->id,
-                            'kriteria_id' => null,
-                            'subkriteria_id' => null,
-                        ]);
-                    }
-                }
-            } else {
-                KriteriaBeasiswa::create([
-                    'beasiswa_id' => $beasiswa->id,
-                    'kriteria_id' => null,
-                    'subkriteria_id' => null,
-                ]);
-            }
+            Beasiswa::create($validated);
             Alert::toast('Beasiswa created successfully!', 'success');
             return \redirect()->back();
         } catch (\Throwable $th) {
@@ -80,12 +54,7 @@ class BeasiswaController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
-    {
-        $beasiswa = Beasiswa::findOrFail($id);
-        $kriteria_beasiswas = KriteriaBeasiswa::where('beasiswa_id', $beasiswa->id)->get();
-        return view('backend.beasiswa.show', \compact('beasiswa', 'kriteria_beasiswas'));
-    }
+    public function show(string $id) {}
 
     /**
      * Show the form for editing the specified resource.
@@ -93,10 +62,8 @@ class BeasiswaController extends Controller
     public function edit(string $id)
     {
         $beasiswa = Beasiswa::findOrFail($id);
-        $kriterias = Kriteria::orderBy('kode', 'ASC')->get();
         $tahun_ajarans = TahunAjaran::orderBy('tahun_ajaran', 'DESC')->get();
-        $kriteria_beasiswas = KriteriaBeasiswa::where('beasiswa_id', $beasiswa->id)->get();
-        return view('backend.beasiswa.edit', \compact('beasiswa', 'kriterias', 'tahun_ajarans', 'kriteria_beasiswas'));
+        return view('backend.beasiswa.edit', \compact('beasiswa', 'tahun_ajarans'));
     }
 
     /**
@@ -105,42 +72,13 @@ class BeasiswaController extends Controller
     public function update(Request $request, string $id)
     {
         $beasiswa = Beasiswa::findOrFail($id);
-        $kriteria_beasiswas = KriteriaBeasiswa::where('beasiswa_id', $beasiswa->id)->get();
 
         $validated = $request->validate([
             'nama' => 'required',
             'tahun_ajaran_id' => 'required|unique:beasiswa,tahun_ajaran_id,' . $beasiswa->id,
-            'subkriteria_id' => 'nullable|array',
-            'subkriteria_id.*' => 'nullable'
         ]);
         try {
             $beasiswa->update($validated);
-
-            if ($request->subkriteria_id) {
-                foreach ($kriteria_beasiswas as $index => $kriteria_beasiswa) {
-                    $subkriteria_id = $request->subkriteria_id[$index] ?? null;
-                    if ($subkriteria_id) {
-                        $subkriteria = Subkriteria::findOrFail($subkriteria_id);
-                        $kriteria_beasiswa->update([
-                            'kriteria_id' => $subkriteria->kriteria_id,
-                            'subkriteria_id' => $subkriteria_id,
-                        ]);
-                    } else {
-                        $kriteria_beasiswa->update([
-                            'kriteria_id' => null,
-                            'subkriteria_id' => null,
-                        ]);
-                    }
-                }
-            } else {
-                // Jika subkriteria_id tidak diisi
-                foreach ($kriteria_beasiswas as $kriteria_beasiswa) {
-                    $kriteria_beasiswa->update([
-                        'kriteria_id' => null,
-                        'subkriteria_id' => null,
-                    ]);
-                }
-            }
             Alert::toast('Beasiswa updated successfully!', 'success');
             return \redirect()->back();
         } catch (\Throwable $th) {

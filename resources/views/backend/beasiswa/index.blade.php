@@ -31,7 +31,7 @@
                                         {{ $loop->iteration}}
                                     </td>
                                     <td>
-                                        <a href="{{ route('beasiswa.show',$beasiswa->id) }}">{{ $beasiswa->nama }}</a>
+                                        {{ $beasiswa->nama }}
                                     </td>
                                     <td>{{ $beasiswa->tahun_ajaran->tahun_ajaran }}</td>
                                     <td>

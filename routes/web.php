@@ -3,18 +3,15 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Backend\BeasiswaController;
 use App\Http\Controllers\Backend\DashboardController;
-use App\Http\Controllers\Backend\DosenController;
+
 use App\Http\Controllers\Backend\KriteriaController;
 use App\Http\Controllers\Backend\MahasiswaController;
 use App\Http\Controllers\Backend\PerhitunganBeasiswaController;
-use App\Http\Controllers\Backend\SkripsiController;
+
 use App\Http\Controllers\Backend\SubkriteriaController;
 use App\Http\Controllers\Backend\TahunAjaranController;
 use App\Http\Controllers\Backend\UserController;
-use App\Http\Controllers\FrontDosen\DashboardController as FrontDosenDashboardController;
-use App\Http\Controllers\FrontDosen\MyProfileController;
-use App\Http\Controllers\FrontMahasiswa\DashboardController as FrontMahasiswaDashboardController;
-use App\Http\Controllers\FrontMahasiswa\SkripsiMahasiswaController;
+
 use Illuminate\Support\Facades\Route;
 
 //Route::get('/', function () {

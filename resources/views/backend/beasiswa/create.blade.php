@@ -41,33 +41,6 @@
                                 @enderror
                             </div>
                         </div>
-                        @foreach ($kriterias as $kriteria)
-                        @php
-                        $subkriterias =
-                        \App\Models\Subkriteria::where('kriteria_id',$kriteria->id)->orderBy('nilai','DESC')->get();
-                        @endphp
-                        <div class="row mb-4">
-                            <div class="col-lg-3">
-                                <label class="form-label">{{ $kriteria->nama }}</label>
-                            </div>
-                            <div class="col-lg-9">
-                                <select name="subkriteria_id[]"
-                                    class="form-select @error('subkriteria_id') is-invalid @enderror">
-                                    <option value="">--Pilih--</option>
-                                    @foreach ($subkriterias as $subkriteria)
-                                    <option value="{{ $subkriteria->id }}" {{ old('subkriteria_id')==$subkriteria->id ?
-                                        'selected':'' }}>{{ $subkriteria->nama }}</option>
-                                    @endforeach
-                                </select>
-                                <span class="text-primary" style="font-size: 12px;">*{{ $kriteria->keterangan }}</span>
-                                @error('subkriteria_id')
-                                <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                                @enderror
-                            </div>
-                        </div>
-                        @endforeach
                         <div class="float-end">
                             <a href="{{ route('beasiswa.index') }}" class="btn btn-sm btn-secondary">Back</a>
                             <button type="submit" class="btn btn-sm btn-primary">Simpan</button>

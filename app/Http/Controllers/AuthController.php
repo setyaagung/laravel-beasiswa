@@ -18,7 +18,7 @@ class AuthController extends Controller
         $validated = $request->validate([
             'email' => 'required|email',
             'password' => 'required',
-            'captcha' => 'required|captcha'
+            //'captcha' => 'required|captcha'
         ]);
 
         // Attempt to authenticate the user (email and password only)

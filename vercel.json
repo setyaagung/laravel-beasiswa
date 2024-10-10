@@ -24,7 +24,7 @@
         "APP_NAME":"SISPB",
         "APP_KEY":"base64:3ZLnBCfM9oCJXUA1sRcu3jlupsEJ0/wJ5ApZmBE2B1s=",
         "APP_ENV": "production",
-        "APP_DEBUG": "false",
+        "APP_DEBUG": "true",
         "APP_URL": "https://beasiswa-cku.vercel.app/",
         "DB_CONNECTION":"pgsql",
         "DB_HOST": "aws-0-ap-southeast-1.pooler.supabase.com",

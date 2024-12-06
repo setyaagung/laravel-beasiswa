@@ -14,6 +14,7 @@
                                 <tr>
                                     <th>No</th>
                                     <th>Beasiswa</th>
+                                    <th>Kuota</th>
                                     <th>Tahun Ajaran</th>
                                     <th>Aksi</th>
                                 </tr>
@@ -25,6 +26,7 @@
                                         {{ $loop->iteration}}
                                     </td>
                                     <td>{{ $beasiswa->nama }}</td>
+                                    <td>{{ $beasiswa->kuota}} Mahasiswa</td>
                                     <td>{{ $beasiswa->tahun_ajaran->tahun_ajaran }}</td>
                                     <td>
                                         <a href="{{ route('perhitungan.show', $beasiswa->id) }}"

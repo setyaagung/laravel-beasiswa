@@ -7,7 +7,7 @@ use App\Models\Beasiswa;
 use App\Models\Kriteria;
 use App\Models\KriteriaMahasiswa;
 use App\Models\Mahasiswa;
-use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
 use DB;
 
 class PerhitunganBeasiswaController extends Controller
@@ -211,7 +211,9 @@ class PerhitunganBeasiswaController extends Controller
         $preference_scores = [];
         foreach ($distances_positive as $i => $distance_positive) {
             $distance_negative = $distances_negative[$i];
-            $preference_scores[] = $distance_negative / ($distance_positive + $distance_negative);
+            $preference_scores[] = ($distance_positive + $distance_negative) != 0
+                ? $distance_negative / ($distance_positive + $distance_negative)
+                : 0;
         }
 
         // Langkah 7: Membandingkan setiap alternatif dengan alternatif lainnya untuk menghitung Copeland Score
@@ -471,5 +473,147 @@ class PerhitunganBeasiswaController extends Controller
             'net_flow_smart',
             'sorted_mahasiswas_smart',
         ));
+    }
+
+    public function print($id)
+    {
+        $beasiswa = Beasiswa::findOrFail($id);
+        $mahasiswas = Mahasiswa::where('tahun_ajaran_id', $beasiswa->tahun_ajaran_id)->get();
+        //ambil kriteria
+        $kriterias = Kriteria::orderBy('kode', 'ASC')->get();
+
+        //SMART
+        $normalizedValuesSmart = [];
+        $weightedValuesSmart = [];
+        $preferenceValuesSmart = [];
+
+        foreach ($mahasiswas as $mahasiswa) {
+            // Retrieve student criteria data
+            $kriteria_mahasiswas = KriteriaMahasiswa::where('mahasiswa_id', $mahasiswa->id)->get();
+
+            // Normalize values
+            $normalized_matrix_smart = [];
+            $weighted_smart = [];
+            $totalValueSmart = 0;
+            foreach ($kriteria_mahasiswas as $km) {
+                $max_nilai = DB::table('subkriteria as s')
+                    ->join('kriteria_mahasiswa as km', 's.id', '=', 'km.subkriteria_id')
+                    ->where('km.kriteria_id', $km->kriteria_id)
+                    ->groupBy('km.kriteria_id')
+                    ->select('km.kriteria_id', DB::raw('MAX(s.nilai) as nilai_maksimum'))
+                    ->get();
+                $min_nilai = DB::table('subkriteria as s')
+                    ->join('kriteria_mahasiswa as km', 's.id', '=', 'km.subkriteria_id')
+                    ->where('km.kriteria_id', $km->kriteria_id)
+                    ->groupBy('km.kriteria_id')
+                    ->select('km.kriteria_id', DB::raw('MIN(s.nilai) as nilai_minimum'))
+                    ->get();
+                $Cmax = $max_nilai->first()->nilai_maksimum;
+                $Cmin = $min_nilai->first()->nilai_minimum;
+
+                $normalizedValueSmart = ($km->subkriteria->nilai - $Cmin) / ($Cmax - $Cmin);
+                $weightedValueSmart = $normalizedValueSmart * $km->kriteria->bobot;
+
+                $normalized_matrix_smart[] = $normalizedValueSmart;
+                $weighted_smart[$km->kriteria_id] = $weightedValueSmart;
+                $totalValueSmart += $weightedValueSmart;
+            }
+
+            $normalizedValuesSmart[$mahasiswa->id] = $normalized_matrix_smart;
+            $weightedValuesSmart[$mahasiswa->id] = $weighted_smart;
+            $preferenceValuesSmart[$mahasiswa->id] = $totalValueSmart;
+        }
+
+        $pmSmart = [];
+        $jumlah_kriteria = $kriterias->count();
+        // Hitung nilai preferensi multikriteria single
+        foreach ($mahasiswas as $m1) {
+            foreach ($mahasiswas as $m2) {
+                if ($m1->id !== $m2->id) {
+                    $tp = 0;
+
+                    foreach ($kriterias as $kriteria) {
+                        $p1 = $weightedValuesSmart[$m1->id][$kriteria->id] ?? 0;
+                        $p2 = $weightedValuesSmart[$m2->id][$kriteria->id] ?? 0;
+                        //$preferensi_kriteria = ($p1 > $p2) ? 1 : 0;
+                        $selisih = $p1 - $p2;
+                        //$p = 1;
+                        if ($selisih <= 0) {
+                            $pk = 0;
+                        } else {
+                            $pk = $selisih;
+                        }
+                        $tp += $pk;
+                    }
+
+                    $ip = $tp / $jumlah_kriteria;
+                    $pmSmart[$m1->id][$m2->id] = $ip;
+                }
+            }
+        }
+
+        //SMART
+        // Leaving Flow smart
+        $total_leaving_flow_smart = [];
+        foreach ($mahasiswas as $m1) {
+            $tp = 0;
+
+            foreach ($mahasiswas as $m2) {
+                if ($m1->id !== $m2->id) {
+                    $tp += $pmSmart[$m1->id][$m2->id] ?? 0;
+                }
+            }
+
+            // Periksa jumlah_kriteria untuk menghindari pembagian dengan nol
+            $total_leaving_flow_smart[$m1->id] = $jumlah_kriteria > 1 ? ($tp / ($jumlah_kriteria - 1)) : 0;
+        }
+
+        // Entering Flow smart
+        $total_entering_flow_smart = [];
+        foreach ($mahasiswas as $m2) {
+            $te = 0;
+
+            foreach ($mahasiswas as $m1) {
+                if ($m1->id !== $m2->id) {
+                    $te += $pmSmart[$m1->id][$m2->id] ?? 0;
+                }
+            }
+
+            // Periksa jumlah_kriteria untuk menghindari pembagian dengan nol
+            $total_entering_flow_smart[$m2->id] = $jumlah_kriteria > 1 ? ($te / ($jumlah_kriteria - 1)) : 0;
+        }
+
+        // Hitung net flow untuk setiap mahasiswa
+        $net_flow_smart = [];
+        foreach ($mahasiswas as $mahasiswa) {
+            $leaving_flow_smart = $total_leaving_flow_smart[$mahasiswa->id] ?? 0;
+            $entering_flow_smart = $total_entering_flow_smart[$mahasiswa->id] ?? 0;
+            $net_flow_smart[$mahasiswa->id] = $leaving_flow_smart - $entering_flow_smart;
+        }
+
+        // Simpan urutan asli mahasiswa_id
+        //$original_order_smart = array_keys($net_flow_smart);
+
+        // Hitung ranking berdasarkan net flow
+        arsort($net_flow_smart); // Mengurutkan net flow dalam urutan menurun
+        $rank_smart = 1;
+        $ranking_smart = [];
+        foreach ($net_flow_smart as $mahasiswa_id => $flow) {
+            $ranking_smart[$mahasiswa_id] = $rank_smart++;
+        }
+
+        // Siapkan data mahasiswa berdasarkan ranking
+        $sorted_mahasiswas_smart = [];
+        foreach ($net_flow_smart as $mahasiswa_id => $flow) {
+            $mahasiswa = $mahasiswas->firstWhere('id', $mahasiswa_id);
+            $sorted_mahasiswas_smart[] = [
+                'mahasiswa' => $mahasiswa,
+                'net_flow_smart' => $flow,
+                'ranking_smart' => $ranking_smart[$mahasiswa_id] ?? null // Pastikan nilai ranking ada
+            ];
+        }
+
+        $pdf = Pdf::loadView('backend.perhitungan.print', \compact('sorted_mahasiswas_smart', 'beasiswa'));
+        return $pdf->stream();
     }
 }

@@ -20,6 +20,7 @@
                                 <tr>
                                     <th>No</th>
                                     <th>Beasiswa</th>
+                                    <th>Kuota</th>
                                     <th>Tahun Ajaran</th>
                                     <th>Aksi</th>
                                 </tr>
@@ -32,6 +33,9 @@
                                     </td>
                                     <td>
                                         {{ $beasiswa->nama }}
+                                    </td>
+                                    <td>
+                                        {{ $beasiswa->kuota }} Mahasiswa
                                     </td>
                                     <td>{{ $beasiswa->tahun_ajaran->tahun_ajaran }}</td>
                                     <td>

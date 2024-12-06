@@ -5,8 +5,6 @@ namespace App\Http\Controllers\Backend;
 use App\Http\Controllers\Controller;
 use App\Models\Beasiswa;
 use App\Models\Kriteria;
-use App\Models\KriteriaBeasiswa;
-use App\Models\Subkriteria;
 use App\Models\TahunAjaran;
 use Illuminate\Http\Request;
 use RealRashid\SweetAlert\Facades\Alert;
@@ -39,6 +37,7 @@ class BeasiswaController extends Controller
     {
         $validated = $request->validate([
             'nama' => 'required',
+            'kuota' => 'required',
             'tahun_ajaran_id' => 'required|unique:beasiswa',
         ]);
         try {
@@ -75,6 +74,7 @@ class BeasiswaController extends Controller
 
         $validated = $request->validate([
             'nama' => 'required',
+            'kuota' => 'required',
             'tahun_ajaran_id' => 'required|unique:beasiswa,tahun_ajaran_id,' . $beasiswa->id,
         ]);
         try {

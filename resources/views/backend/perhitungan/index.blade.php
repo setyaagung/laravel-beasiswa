@@ -31,6 +31,10 @@
                                             class="btn btn-sm btn-info">
                                             <i class="bx bx-show"></i> Perhitungan
                                         </a>
+                                        <a href="{{ route('perhitungan.print',$beasiswa->id) }}"
+                                            class="btn btn-sm btn-danger" target="_blank">
+                                            <i class="bx bxs-file-pdf"></i> Hasil
+                                        </a>
                                     </td>
                                 </tr>
                                 @endforeach

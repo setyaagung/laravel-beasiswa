@@ -10,7 +10,7 @@ class Beasiswa extends Model
     use HasFactory;
 
     protected $table = 'beasiswa';
-    protected $fillable = ['tahun_ajaran_id', 'nama'];
+    protected $fillable = ['tahun_ajaran_id', 'nama', 'kuota'];
 
     public function tahun_ajaran()
     {

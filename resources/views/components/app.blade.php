@@ -9,8 +9,8 @@
 
     <title>{{ $title ?? 'Page Title' }}</title>
 
-    <meta name="description" content="Sistem Informasi Pengajuan Skipsi - STIE Cendekia Karya Utama" />
-    <meta name="keywords" content="sijuri cendekiaku, stie cendekia karya utama, cendekiaku">
+    <meta name="description" content="Sistem Informasi Seleksi Penerima Beasiswa - STIE Cendekia Karya Utama" />
+    <meta name="keywords" content="sispb cendekiaku, stie cendekia karya utama, cendekiaku">
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="{{ asset('assets/img/logo.png') }}" />
 

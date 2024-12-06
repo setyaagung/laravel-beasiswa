@@ -34,5 +34,6 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
     Route::resource('beasiswa', BeasiswaController::class);
     Route::get('/perhitungan', [PerhitunganBeasiswaController::class, 'index'])->name('perhitungan.index');
     Route::get('/perhitungan/{id}', [PerhitunganBeasiswaController::class, 'show'])->name('perhitungan.show');
+    Route::get('/perhitungan/{id}/print', [PerhitunganBeasiswaController::class, 'print'])->name('perhitungan.print');
     Route::resource('user', UserController::class);
 });

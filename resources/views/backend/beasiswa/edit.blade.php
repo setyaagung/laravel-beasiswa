@@ -23,6 +23,21 @@
                         </div>
                         <div class="row mb-4">
                             <div class="col-lg-3">
+                                <label class="form-label">Kuota</label>
+                            </div>
+                            <div class="col-lg-9">
+                                <input name="kuota" type="number"
+                                    class="form-control @error('kuota') is-invalid @enderror"
+                                    value="{{ $beasiswa->kuota }}">
+                                @error('kuota')
+                                <span class="invalid-feedback" role="alert">
+                                    <strong>{{ $message }}</strong>
+                                </span>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="row mb-4">
+                            <div class="col-lg-3">
                                 <label class="form-label">Tahun Ajaran</label>
                             </div>
                             <div class="col-lg-9">

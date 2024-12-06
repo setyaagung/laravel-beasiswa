@@ -71,7 +71,8 @@
                                 $lambdaMax = 0;
                                 $numberOfKriterias = count($kriterias);
                                 foreach ($kriterias as $kriteria) {
-                                $eigenValues[$kriteria->id] = $rowSums[$kriteria->id] * $bobotKriteria[$kriteria->id];
+                                $eigenValues[$kriteria->id] = $rowSums[$kriteria->id] *
+                                $bobotKriteria[$kriteria->id];
                                 $lambdaMax += $eigenValues[$kriteria->id];
                                 }
 
@@ -84,7 +85,8 @@
                                 $CR = $CI / $RI;
 
                                 // Tentukan apakah konsisten atau tidak
-                                $isConsistent = $CR <= 0.1; @endphp <h6 class="card-title fw-semibold">Best Worst Method
+                                $isConsistent = $CR <= 0.1; @endphp <h6 class="card-title fw-semibold">Best Worst
+                                    Method
                                     </h6>
                                     <hr>
                                     <span class="card-title fw-semibold">Nilai dari Setiap Kriteria</span>
@@ -124,11 +126,13 @@
                                                 <tr>
                                                     <td>{{ $kriteria->kode }}</td>
                                                     @foreach ($kriterias as $c)
-                                                    <td>{{ number_format($comparisons[$kriteria->id][$c->id], 3, ',',
+                                                    <td>{{ number_format($comparisons[$kriteria->id][$c->id], 3,
+                                                        ',',
                                                         '') }}
                                                     </td>
                                                     @endforeach
-                                                    <td>{{ number_format($rowSums[$kriteria->id], 3, ',', '') }}</td>
+                                                    <td>{{ number_format($rowSums[$kriteria->id], 3, ',', '') }}
+                                                    </td>
                                                 </tr>
                                                 @endforeach
                                             </tbody>
@@ -150,12 +154,13 @@
                                                 <tr>
                                                     <td>Bobot</td>
                                                     @foreach ($kriterias as $kriteria)
-                                                    <td>{{ number_format($bobotKriteria[$kriteria->id], 3, ',', '') }}
+                                                    <td>{{ number_format($bobotKriteria[$kriteria->id], 3, ',', '')
+                                                        }}
                                                     </td>
                                                     @endforeach
                                                 </tr>
                                             </tbody>
-                                            <tfoot>
+                                            <tfoot style="display: none;">
                                                 <tr>
                                                     <th>Eigen Value</th>
                                                     @foreach ($kriterias as $kriteria)
@@ -165,19 +170,22 @@
                                                 </tr>
                                                 <tr>
                                                     <th>Lambda Max</th>
-                                                    <th colspan="{{ count($kriterias) }}">{{ number_format($lambdaMax,
+                                                    <th colspan="{{ count($kriterias) }}">{{
+                                                        number_format($lambdaMax,
                                                         4,
                                                         ',', '') }}</th>
                                                 </tr>
                                                 <tr>
                                                     <th>Consistency Index</th>
-                                                    <th colspan="{{ count($kriterias) }}">{{ number_format($CI, 3, ',',
+                                                    <th colspan="{{ count($kriterias) }}">{{ number_format($CI, 3,
+                                                        ',',
                                                         '')
                                                         }}</th>
                                                 </tr>
                                                 <tr>
                                                     <th>Ratio Index</th>
-                                                    <th colspan="{{ count($kriterias) }}">{{ number_format($RI, 3, ',',
+                                                    <th colspan="{{ count($kriterias) }}">{{ number_format($RI, 3,
+                                                        ',',
                                                         '')
                                                         }}</th>
                                                 </tr>
@@ -449,7 +457,8 @@
                                 $lambdaMax = 0;
                                 $numberOfKriterias = count($kriterias);
                                 foreach ($kriterias as $kriteria) {
-                                $eigenValues[$kriteria->id] = $rowSums[$kriteria->id] * $bobotKriteria[$kriteria->id];
+                                $eigenValues[$kriteria->id] = $rowSums[$kriteria->id] *
+                                $bobotKriteria[$kriteria->id];
                                 $lambdaMax += $eigenValues[$kriteria->id];
                                 }
 
@@ -462,7 +471,8 @@
                                 $CR = $CI / $RI;
 
                                 // Tentukan apakah konsisten atau tidak
-                                $isConsistent = $CR <= 0.1; @endphp <h6 class="card-title fw-semibold">Best Worst Method
+                                $isConsistent = $CR <= 0.1; @endphp <h6 class="card-title fw-semibold">Best Worst
+                                    Method
                                     </h6>
                                     <hr>
                                     <span class="card-title fw-semibold">Nilai dari Setiap Kriteria</span>
@@ -502,11 +512,13 @@
                                                 <tr>
                                                     <td>{{ $kriteria->kode }}</td>
                                                     @foreach ($kriterias as $c)
-                                                    <td>{{ number_format($comparisons[$kriteria->id][$c->id], 3, ',',
+                                                    <td>{{ number_format($comparisons[$kriteria->id][$c->id], 3,
+                                                        ',',
                                                         '') }}
                                                     </td>
                                                     @endforeach
-                                                    <td>{{ number_format($rowSums[$kriteria->id], 3, ',', '') }}</td>
+                                                    <td>{{ number_format($rowSums[$kriteria->id], 3, ',', '') }}
+                                                    </td>
                                                 </tr>
                                                 @endforeach
                                             </tbody>
@@ -528,12 +540,13 @@
                                                 <tr>
                                                     <td>Bobot</td>
                                                     @foreach ($kriterias as $kriteria)
-                                                    <td>{{ number_format($bobotKriteria[$kriteria->id], 3, ',', '') }}
+                                                    <td>{{ number_format($bobotKriteria[$kriteria->id], 3, ',', '')
+                                                        }}
                                                     </td>
                                                     @endforeach
                                                 </tr>
                                             </tbody>
-                                            <tfoot>
+                                            <tfoot style="display: none;">
                                                 <tr>
                                                     <th>Eigen Value</th>
                                                     @foreach ($kriterias as $kriteria)
@@ -543,19 +556,22 @@
                                                 </tr>
                                                 <tr>
                                                     <th>Lambda Max</th>
-                                                    <th colspan="{{ count($kriterias) }}">{{ number_format($lambdaMax,
+                                                    <th colspan="{{ count($kriterias) }}">{{
+                                                        number_format($lambdaMax,
                                                         4,
                                                         ',', '') }}</th>
                                                 </tr>
                                                 <tr>
                                                     <th>Consistency Index</th>
-                                                    <th colspan="{{ count($kriterias) }}">{{ number_format($CI, 3, ',',
+                                                    <th colspan="{{ count($kriterias) }}">{{ number_format($CI, 3,
+                                                        ',',
                                                         '')
                                                         }}</th>
                                                 </tr>
                                                 <tr>
                                                     <th>Ratio Index</th>
-                                                    <th colspan="{{ count($kriterias) }}">{{ number_format($RI, 3, ',',
+                                                    <th colspan="{{ count($kriterias) }}">{{ number_format($RI, 3,
+                                                        ',',
                                                         '')
                                                         }}</th>
                                                 </tr>
@@ -792,7 +808,8 @@
                                 $lambdaMax = 0;
                                 $numberOfKriterias = count($kriterias);
                                 foreach ($kriterias as $kriteria) {
-                                $eigenValues[$kriteria->id] = $rowSums[$kriteria->id] * $bobotKriteria[$kriteria->id];
+                                $eigenValues[$kriteria->id] = $rowSums[$kriteria->id] *
+                                $bobotKriteria[$kriteria->id];
                                 $lambdaMax += $eigenValues[$kriteria->id];
                                 }
 
@@ -805,7 +822,8 @@
                                 $CR = $CI / $RI;
 
                                 // Tentukan apakah konsisten atau tidak
-                                $isConsistent = $CR <= 0.1; @endphp <h6 class="card-title fw-semibold">Best Worst Method
+                                $isConsistent = $CR <= 0.1; @endphp <h6 class="card-title fw-semibold">Best Worst
+                                    Method
                                     </h6>
                                     <hr>
                                     <span class="card-title fw-semibold">Nilai dari Setiap Kriteria</span>
@@ -845,11 +863,13 @@
                                                 <tr>
                                                     <td>{{ $kriteria->kode }}</td>
                                                     @foreach ($kriterias as $c)
-                                                    <td>{{ number_format($comparisons[$kriteria->id][$c->id], 3, ',',
+                                                    <td>{{ number_format($comparisons[$kriteria->id][$c->id], 3,
+                                                        ',',
                                                         '') }}
                                                     </td>
                                                     @endforeach
-                                                    <td>{{ number_format($rowSums[$kriteria->id], 3, ',', '') }}</td>
+                                                    <td>{{ number_format($rowSums[$kriteria->id], 3, ',', '') }}
+                                                    </td>
                                                 </tr>
                                                 @endforeach
                                             </tbody>
@@ -871,12 +891,13 @@
                                                 <tr>
                                                     <td>Bobot</td>
                                                     @foreach ($kriterias as $kriteria)
-                                                    <td>{{ number_format($bobotKriteria[$kriteria->id], 3, ',', '') }}
+                                                    <td>{{ number_format($bobotKriteria[$kriteria->id], 3, ',', '')
+                                                        }}
                                                     </td>
                                                     @endforeach
                                                 </tr>
                                             </tbody>
-                                            <tfoot>
+                                            <tfoot style="display: none;">
                                                 <tr>
                                                     <th>Eigen Value</th>
                                                     @foreach ($kriterias as $kriteria)
@@ -886,19 +907,22 @@
                                                 </tr>
                                                 <tr>
                                                     <th>Lambda Max</th>
-                                                    <th colspan="{{ count($kriterias) }}">{{ number_format($lambdaMax,
+                                                    <th colspan="{{ count($kriterias) }}">{{
+                                                        number_format($lambdaMax,
                                                         4,
                                                         ',', '') }}</th>
                                                 </tr>
                                                 <tr>
                                                     <th>Consistency Index</th>
-                                                    <th colspan="{{ count($kriterias) }}">{{ number_format($CI, 3, ',',
+                                                    <th colspan="{{ count($kriterias) }}">{{ number_format($CI, 3,
+                                                        ',',
                                                         '')
                                                         }}</th>
                                                 </tr>
                                                 <tr>
                                                     <th>Ratio Index</th>
-                                                    <th colspan="{{ count($kriterias) }}">{{ number_format($RI, 3, ',',
+                                                    <th colspan="{{ count($kriterias) }}">{{ number_format($RI, 3,
+                                                        ',',
                                                         '')
                                                         }}</th>
                                                 </tr>

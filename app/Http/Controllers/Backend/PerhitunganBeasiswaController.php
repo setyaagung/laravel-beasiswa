@@ -187,10 +187,20 @@ class PerhitunganBeasiswaController extends Controller
         // Langkah 4: Menentukan solusi ideal positif dan solusi ideal negatif
         $ideal_positive = [];
         $ideal_negative = [];
+
         foreach ($kriterias as $j => $kriteria) {
+            // Ambil nilai dari kolom j pada matriks weighted normalized
             $column_values = array_column($weighted_normalized_matrix, $j);
-            $ideal_positive[] = max($column_values); // Semua kriteria dianggap benefit
-            $ideal_negative[] = min($column_values); // Semua kriteria dianggap benefit
+
+            if (!empty($column_values)) {
+                // Pastikan kolom tidak kosong sebelum menghitung nilai max dan min
+                $ideal_positive[] = max($column_values); // Solusi ideal positif
+                $ideal_negative[] = min($column_values); // Solusi ideal negatif
+            } else {
+                // Jika kolom kosong, tambahkan nilai default
+                $ideal_positive[] = 0; // Default solusi ideal positif
+                $ideal_negative[] = 0; // Default solusi ideal negatif
+            }
         }
 
         // Langkah 5: Menghitung jarak terhadap solusi ideal positif dan negatif
@@ -280,7 +290,9 @@ class PerhitunganBeasiswaController extends Controller
             foreach ($kriteria_mahasiswas as $km) {
                 $max_nilai = DB::table('subkriteria as s')
                     ->join('kriteria_mahasiswa as km', 's.id', '=', 'km.subkriteria_id')
+                    ->join('mahasiswa as m', 'km.mahasiswa_id', '=', 'm.id')
                     ->where('km.kriteria_id', $km->kriteria_id)
+                    ->where('m.tahun_ajaran_id', $beasiswa->tahun_ajaran_id) // Filter berdasarkan tahun ajaran
                     ->groupBy('km.kriteria_id')
                     ->select('km.kriteria_id', DB::raw('MAX(s.nilai) as nilai_maksimum'))
                     ->get();
@@ -321,13 +333,17 @@ class PerhitunganBeasiswaController extends Controller
             foreach ($kriteria_mahasiswas as $km) {
                 $max_nilai = DB::table('subkriteria as s')
                     ->join('kriteria_mahasiswa as km', 's.id', '=', 'km.subkriteria_id')
+                    ->join('mahasiswa as m', 'km.mahasiswa_id', '=', 'm.id')
                     ->where('km.kriteria_id', $km->kriteria_id)
+                    ->where('m.tahun_ajaran_id', $beasiswa->tahun_ajaran_id) // Filter berdasarkan tahun ajaran
                     ->groupBy('km.kriteria_id')
                     ->select('km.kriteria_id', DB::raw('MAX(s.nilai) as nilai_maksimum'))
                     ->get();
                 $min_nilai = DB::table('subkriteria as s')
                     ->join('kriteria_mahasiswa as km', 's.id', '=', 'km.subkriteria_id')
+                    ->join('mahasiswa as m', 'km.mahasiswa_id', '=', 'm.id')
                     ->where('km.kriteria_id', $km->kriteria_id)
+                    ->where('m.tahun_ajaran_id', $beasiswa->tahun_ajaran_id) // Filter berdasarkan tahun ajaran
                     ->groupBy('km.kriteria_id')
                     ->select('km.kriteria_id', DB::raw('MIN(s.nilai) as nilai_minimum'))
                     ->get();

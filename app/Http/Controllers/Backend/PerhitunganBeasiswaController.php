@@ -25,6 +25,50 @@ class PerhitunganBeasiswaController extends Controller
         //ambil kriteria
         $kriterias = Kriteria::orderBy('kode', 'ASC')->get();
 
+        // Tentukan Best dan Worst
+        $best = $kriterias->max('nilai'); // Kriteria dengan nilai tertinggi
+        $worst = $kriterias->min('nilai'); // Kriteria dengan nilai terendah
+
+        // Hitung B (Best-to-Others)
+        $bValues = $kriterias->mapWithKeys(function ($kriteria) use ($best) {
+            return [$kriteria->kode => $best / $kriteria->nilai];
+        });
+
+        // Hitung W (Others-to-Worst)
+        $wValues = $kriterias->mapWithKeys(function ($kriteria) use ($worst) {
+            return [$kriteria->kode => $kriteria->nilai / $worst];
+        });
+
+        // Proses Perhitungan Min-Max, Selisih dan Pembobotan
+        $minMaxValues = [];
+        $selisihTotal = 0;
+        foreach ($kriterias as $kriteria) {
+            $bValue = $bValues[$kriteria->kode];
+            $wValue = $wValues[$kriteria->kode];
+
+            // Menghitung MIN
+            $min = abs((1 / (1 / $bValue)) - $bValue);
+
+            // Menghitung MAX
+            $max = abs((($worst / $bValue) / $worst) - $wValue);
+
+            // Selisih (MAX - MIN)
+            $selisih = abs($max - $min);
+            $selisihTotal += $selisih;
+
+            $minMaxValues[$kriteria->kode] = [
+                'min' => $min,
+                'max' => $max,
+                'selisih' => $selisih,
+            ];
+        }
+
+        // Menghitung Bobot untuk setiap Kriteria
+        $bobotValues = [];
+        foreach ($minMaxValues as $kode => $data) {
+            $bobotValues[$kode] = $data['selisih'] / $selisihTotal;
+        }
+
         $nilai_mahasiswas = [];
         foreach ($mahasiswas as $mahasiswa) {
             $nilai_mahasiswa = [];
@@ -460,6 +504,13 @@ class PerhitunganBeasiswaController extends Controller
             'beasiswa',
             'mahasiswas',
             'kriterias',
+            'best',
+            'worst',
+            'bValues',
+            'wValues',
+            'minMaxValues',
+            'bobotValues',
+            'selisihTotal',
             'nilai_mahasiswas',
             'preferensi_mahasiswas',
             'total_leaving_flow',

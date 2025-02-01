@@ -29,176 +29,119 @@
                     <div class="col-lg-12 order-0">
                         <div class="card border-0 shadow mb-4">
                             <div class="card-body">
-                                @php
-                                // Hitung total nilai untuk setiap kriteria
-                                $totalValues = \App\Models\Kriteria::whereIn('kode',
-                                $kriterias->pluck('kode'))->pluck('nilai', 'id')->toArray();
-
-                                // Hitung Matriks Perbandingan
-                                $comparisons = [];
-                                foreach ($kriterias as $kriteria) {
-                                $comparisons[$kriteria->id] = [];
-                                foreach ($kriterias as $c) {
-                                $comparisons[$kriteria->id][$c->id] = $totalValues[$c->id] /
-                                $totalValues[$kriteria->id];
-                                }
-                                }
-
-                                // Hitung total baris
-                                $rowSums = [];
-                                foreach ($kriterias as $kriteria) {
-                                $rowSums[$kriteria->id] = array_sum($comparisons[$kriteria->id]);
-                                }
-
-                                // Hitung bobot kriteria menggunakan BWM
-                                $bobotKriteria = [];
-                                foreach ($kriterias as $kriteria) {
-                                $bobotKriteria[$kriteria->id] = 0;
-                                foreach ($kriterias as $c) {
-                                $bobotKriteria[$kriteria->id] += $totalValues[$c->id] / $totalValues[$kriteria->id];
-                                }
-                                $bobotKriteria[$kriteria->id] = 1 / $bobotKriteria[$kriteria->id];
-                                }
-
-                                // Normalisasi bobot kriteria
-                                $sumBobot = array_sum($bobotKriteria);
-                                foreach ($bobotKriteria as $id => $value) {
-                                $bobotKriteria[$id] = $value / $sumBobot;
-                                }
-
-                                // Hitung nilai eigen
-                                $eigenValues = [];
-                                $lambdaMax = 0;
-                                $numberOfKriterias = count($kriterias);
-                                foreach ($kriterias as $kriteria) {
-                                $eigenValues[$kriteria->id] = $rowSums[$kriteria->id] *
-                                $bobotKriteria[$kriteria->id];
-                                $lambdaMax += $eigenValues[$kriteria->id];
-                                }
-
-                                // Hitung CI dan CR
-                                $CI = ($lambdaMax - $numberOfKriterias) / ($numberOfKriterias - 1);
-
-                                // Indeks Acak (RI) berdasarkan jumlah kriteria
-                                $RIs = [0, 0 , 0, 0.58, 0.90, 1.12, 1.24, 1.32, 1.41, 1.45, 1.49];
-                                $RI = $RIs[$numberOfKriterias] ?? 0;
-                                $CR = $CI / $RI;
-
-                                // Tentukan apakah konsisten atau tidak
-                                $isConsistent = $CR <= 0.1; @endphp <h6 class="card-title fw-semibold">Best Worst
+                                <h6 class="card-title fw-semibold">Best Worst
                                     Method
-                                    </h6>
-                                    <hr>
-                                    <span class="card-title fw-semibold">Nilai dari Setiap Kriteria</span>
-                                    <div class="table-responsive">
-                                        <table class="table mb-4">
-                                            <thead>
-                                                <tr>
-                                                    @foreach ($kriterias as $kriteria)
-                                                    <th>{{ $kriteria->kode }}</th>
-                                                    @endforeach
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    @foreach ($kriterias as $kriteria)
-                                                    <td>{{ $kriteria->nilai }}</td>
-                                                    @endforeach
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-
-                                    <span class="card-title fw-semibold">Perbandingan Kriteria</span>
-                                    <div class="table-responsive">
-                                        <table class="table mb-4">
-                                            <thead>
-                                                <tr>
-                                                    <th>Kriteria</th>
-                                                    @foreach ($kriterias as $kriteria)
-                                                    <th>{{ $kriteria->kode }}</th>
-                                                    @endforeach
-                                                    <th>Total</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
+                                </h6>
+                                <hr>
+                                <span class="card-title fw-semibold">Nilai dari Setiap Kriteria</span>
+                                <div class="table-responsive">
+                                    <table class="table mb-4">
+                                        <thead>
+                                            <tr>
                                                 @foreach ($kriterias as $kriteria)
-                                                <tr>
-                                                    <td>{{ $kriteria->kode }}</td>
-                                                    @foreach ($kriterias as $c)
-                                                    <td>{{ number_format($comparisons[$kriteria->id][$c->id], 3,
-                                                        ',',
-                                                        '') }}
-                                                    </td>
-                                                    @endforeach
-                                                    <td>{{ number_format($rowSums[$kriteria->id], 3, ',', '') }}
-                                                    </td>
-                                                </tr>
+                                                <th>{{ $kriteria->kode }}</th>
                                                 @endforeach
-                                            </tbody>
-                                        </table>
-                                    </div>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                @foreach ($kriterias as $kriteria)
+                                                <td>{{ $kriteria->nilai }}</td>
+                                                @endforeach
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
 
-                                    <span class="card-title fw-semibold">Bobot Akhir Kriteria</span>
-                                    <div class="table-responsive">
-                                        <table class="table mb-4">
-                                            <thead>
-                                                <tr>
-                                                    <th>Kriteria</th>
-                                                    @foreach ($kriterias as $kriteria)
-                                                    <th>{{ $kriteria->kode }}</th>
-                                                    @endforeach
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td>Bobot</td>
-                                                    @foreach ($kriterias as $kriteria)
-                                                    <td>{{ number_format($bobotKriteria[$kriteria->id], 3, ',', '')
-                                                        }}
-                                                    </td>
-                                                    @endforeach
-                                                </tr>
-                                            </tbody>
-                                            <tfoot style="display: none;">
-                                                <tr>
-                                                    <th>Eigen Value</th>
-                                                    @foreach ($kriterias as $kriteria)
-                                                    <th>{{ number_format($eigenValues[$kriteria->id], 3, ',', '') }}
-                                                    </th>
-                                                    @endforeach
-                                                </tr>
-                                                <tr>
-                                                    <th>Lambda Max</th>
-                                                    <th colspan="{{ count($kriterias) }}">{{
-                                                        number_format($lambdaMax,
-                                                        4,
-                                                        ',', '') }}</th>
-                                                </tr>
-                                                <tr>
-                                                    <th>Consistency Index</th>
-                                                    <th colspan="{{ count($kriterias) }}">{{ number_format($CI, 3,
-                                                        ',',
-                                                        '')
-                                                        }}</th>
-                                                </tr>
-                                                <tr>
-                                                    <th>Ratio Index</th>
-                                                    <th colspan="{{ count($kriterias) }}">{{ number_format($RI, 3,
-                                                        ',',
-                                                        '')
-                                                        }}</th>
-                                                </tr>
-                                                <tr>
-                                                    <th>Consistency Ratio</th>
-                                                    <th>{{ number_format($CR, 3, ',', '') }}</th>
-                                                    <th colspan="{{ count($kriterias) - 1 }}">{{ $isConsistent ?
-                                                        'Konsisten'
-                                                        : 'Tidak Konsisten' }}</th>
-                                                </tr>
-                                            </tfoot>
-                                        </table>
-                                    </div>
+                                <span class="card-title fw-semibold">Matriks Perbandingan</span>
+                                <div class="table-responsive">
+                                    <table class="table mb-4">
+                                        <thead>
+                                            <tr>
+                                                <th>Perbandingan</th>
+                                                @foreach ($kriterias as $kriteria)
+                                                <th>{{ $kriteria->kode }}</th>
+                                                @endforeach
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Best to Others</td>
+                                                @foreach ($kriterias as $kriteria)
+                                                <td>{{number_format($bValues[$kriteria->kode],3,',','.') }}</td>
+                                                @endforeach
+                                            </tr>
+                                            <tr>
+                                                <td>Others to Worst</td>
+                                                @foreach ($kriterias as $kriteria)
+                                                <td>{{number_format($wValues[$kriteria->kode],3,',','.') }}</td>
+                                                @endforeach
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <span class="card-title fw-semibold">Nilai Min-Max</span>
+                                <div class="table-responsive">
+                                    <table class="table mb-4">
+                                        <thead>
+                                            <tr>
+                                                <th>Perbandingan</th>
+                                                @foreach ($kriterias as $kriteria)
+                                                <th>{{ $kriteria->kode }}</th>
+                                                @endforeach
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>MIN</td>
+                                                @foreach ($kriterias as $kriteria)
+                                                <td>{{ number_format($minMaxValues[$kriteria->kode]['min'], 3, ',', '.')
+                                                    }}</td>
+                                                @endforeach
+                                            </tr>
+                                            <tr>
+                                                <td>MAX</td>
+                                                @foreach ($kriterias as $kriteria)
+                                                <td>{{ number_format($minMaxValues[$kriteria->kode]['max'], 3, ',', '.')
+                                                    }}</td>
+                                                @endforeach
+                                            </tr>
+                                            <tr>
+                                                <td>Selisih (MAX - MIN)</td>
+                                                @foreach ($kriterias as $kriteria)
+                                                <td>{{ number_format($minMaxValues[$kriteria->kode]['selisih'], 3, ',',
+                                                    '.')
+                                                    }}</td>
+                                                @endforeach
+                                            </tr>
+                                            <tr>
+                                                <td>Jumlah Selisih</td>
+                                                <td colspan="7">{{ number_format($selisihTotal, 3, ',', '.') }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <span class="card-title fw-semibold">Bobot Akhir Kriteria</span>
+                                <div class="table-responsive">
+                                    <table class="table mb-4">
+                                        <thead>
+                                            <tr>
+                                                @foreach ($kriterias as $kriteria)
+                                                <th>{{ $kriteria->kode }}</th>
+                                                @endforeach
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                @foreach ($kriterias as $kriteria)
+                                                <td>{{ number_format($bobotValues[$kriteria->kode], 3, ',', '.') }}</td>
+                                                @endforeach
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -415,176 +358,119 @@
                     <div class="col-lg-12 order-0">
                         <div class="card border-0 shadow mb-4">
                             <div class="card-body">
-                                @php
-                                // Hitung total nilai untuk setiap kriteria
-                                $totalValues = \App\Models\Kriteria::whereIn('kode',
-                                $kriterias->pluck('kode'))->pluck('nilai', 'id')->toArray();
-
-                                // Hitung Matriks Perbandingan
-                                $comparisons = [];
-                                foreach ($kriterias as $kriteria) {
-                                $comparisons[$kriteria->id] = [];
-                                foreach ($kriterias as $c) {
-                                $comparisons[$kriteria->id][$c->id] = $totalValues[$c->id] /
-                                $totalValues[$kriteria->id];
-                                }
-                                }
-
-                                // Hitung total baris
-                                $rowSums = [];
-                                foreach ($kriterias as $kriteria) {
-                                $rowSums[$kriteria->id] = array_sum($comparisons[$kriteria->id]);
-                                }
-
-                                // Hitung bobot kriteria menggunakan BWM
-                                $bobotKriteria = [];
-                                foreach ($kriterias as $kriteria) {
-                                $bobotKriteria[$kriteria->id] = 0;
-                                foreach ($kriterias as $c) {
-                                $bobotKriteria[$kriteria->id] += $totalValues[$c->id] / $totalValues[$kriteria->id];
-                                }
-                                $bobotKriteria[$kriteria->id] = 1 / $bobotKriteria[$kriteria->id];
-                                }
-
-                                // Normalisasi bobot kriteria
-                                $sumBobot = array_sum($bobotKriteria);
-                                foreach ($bobotKriteria as $id => $value) {
-                                $bobotKriteria[$id] = $value / $sumBobot;
-                                }
-
-                                // Hitung nilai eigen
-                                $eigenValues = [];
-                                $lambdaMax = 0;
-                                $numberOfKriterias = count($kriterias);
-                                foreach ($kriterias as $kriteria) {
-                                $eigenValues[$kriteria->id] = $rowSums[$kriteria->id] *
-                                $bobotKriteria[$kriteria->id];
-                                $lambdaMax += $eigenValues[$kriteria->id];
-                                }
-
-                                // Hitung CI dan CR
-                                $CI = ($lambdaMax - $numberOfKriterias) / ($numberOfKriterias - 1);
-
-                                // Indeks Acak (RI) berdasarkan jumlah kriteria
-                                $RIs = [0, 0 , 0, 0.58, 0.90, 1.12, 1.24, 1.32, 1.41, 1.45, 1.49];
-                                $RI = $RIs[$numberOfKriterias] ?? 0;
-                                $CR = $CI / $RI;
-
-                                // Tentukan apakah konsisten atau tidak
-                                $isConsistent = $CR <= 0.1; @endphp <h6 class="card-title fw-semibold">Best Worst
+                                <h6 class="card-title fw-semibold">Best Worst
                                     Method
-                                    </h6>
-                                    <hr>
-                                    <span class="card-title fw-semibold">Nilai dari Setiap Kriteria</span>
-                                    <div class="table-responsive">
-                                        <table class="table mb-4">
-                                            <thead>
-                                                <tr>
-                                                    @foreach ($kriterias as $kriteria)
-                                                    <th>{{ $kriteria->kode }}</th>
-                                                    @endforeach
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    @foreach ($kriterias as $kriteria)
-                                                    <td>{{ $kriteria->nilai }}</td>
-                                                    @endforeach
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-
-                                    <span class="card-title fw-semibold">Perbandingan Kriteria</span>
-                                    <div class="table-responsive">
-                                        <table class="table mb-4">
-                                            <thead>
-                                                <tr>
-                                                    <th>Kriteria</th>
-                                                    @foreach ($kriterias as $kriteria)
-                                                    <th>{{ $kriteria->kode }}</th>
-                                                    @endforeach
-                                                    <th>Total</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
+                                </h6>
+                                <hr>
+                                <span class="card-title fw-semibold">Nilai dari Setiap Kriteria</span>
+                                <div class="table-responsive">
+                                    <table class="table mb-4">
+                                        <thead>
+                                            <tr>
                                                 @foreach ($kriterias as $kriteria)
-                                                <tr>
-                                                    <td>{{ $kriteria->kode }}</td>
-                                                    @foreach ($kriterias as $c)
-                                                    <td>{{ number_format($comparisons[$kriteria->id][$c->id], 3,
-                                                        ',',
-                                                        '') }}
-                                                    </td>
-                                                    @endforeach
-                                                    <td>{{ number_format($rowSums[$kriteria->id], 3, ',', '') }}
-                                                    </td>
-                                                </tr>
+                                                <th>{{ $kriteria->kode }}</th>
                                                 @endforeach
-                                            </tbody>
-                                        </table>
-                                    </div>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                @foreach ($kriterias as $kriteria)
+                                                <td>{{ $kriteria->nilai }}</td>
+                                                @endforeach
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
 
-                                    <span class="card-title fw-semibold">Bobot Akhir Kriteria</span>
-                                    <div class="table-responsive">
-                                        <table class="table mb-4">
-                                            <thead>
-                                                <tr>
-                                                    <th>Kriteria</th>
-                                                    @foreach ($kriterias as $kriteria)
-                                                    <th>{{ $kriteria->kode }}</th>
-                                                    @endforeach
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td>Bobot</td>
-                                                    @foreach ($kriterias as $kriteria)
-                                                    <td>{{ number_format($bobotKriteria[$kriteria->id], 3, ',', '')
-                                                        }}
-                                                    </td>
-                                                    @endforeach
-                                                </tr>
-                                            </tbody>
-                                            <tfoot style="display: none;">
-                                                <tr>
-                                                    <th>Eigen Value</th>
-                                                    @foreach ($kriterias as $kriteria)
-                                                    <th>{{ number_format($eigenValues[$kriteria->id], 3, ',', '') }}
-                                                    </th>
-                                                    @endforeach
-                                                </tr>
-                                                <tr>
-                                                    <th>Lambda Max</th>
-                                                    <th colspan="{{ count($kriterias) }}">{{
-                                                        number_format($lambdaMax,
-                                                        4,
-                                                        ',', '') }}</th>
-                                                </tr>
-                                                <tr>
-                                                    <th>Consistency Index</th>
-                                                    <th colspan="{{ count($kriterias) }}">{{ number_format($CI, 3,
-                                                        ',',
-                                                        '')
-                                                        }}</th>
-                                                </tr>
-                                                <tr>
-                                                    <th>Ratio Index</th>
-                                                    <th colspan="{{ count($kriterias) }}">{{ number_format($RI, 3,
-                                                        ',',
-                                                        '')
-                                                        }}</th>
-                                                </tr>
-                                                <tr>
-                                                    <th>Consistency Ratio</th>
-                                                    <th>{{ number_format($CR, 3, ',', '') }}</th>
-                                                    <th colspan="{{ count($kriterias) - 1 }}">{{ $isConsistent ?
-                                                        'Konsisten'
-                                                        : 'Tidak Konsisten' }}</th>
-                                                </tr>
-                                            </tfoot>
-                                        </table>
-                                    </div>
+                                <span class="card-title fw-semibold">Matriks Perbandingan</span>
+                                <div class="table-responsive">
+                                    <table class="table mb-4">
+                                        <thead>
+                                            <tr>
+                                                <th>Perbandingan</th>
+                                                @foreach ($kriterias as $kriteria)
+                                                <th>{{ $kriteria->kode }}</th>
+                                                @endforeach
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Best to Others</td>
+                                                @foreach ($kriterias as $kriteria)
+                                                <td>{{number_format($bValues[$kriteria->kode],3,',','.') }}</td>
+                                                @endforeach
+                                            </tr>
+                                            <tr>
+                                                <td>Others to Worst</td>
+                                                @foreach ($kriterias as $kriteria)
+                                                <td>{{number_format($wValues[$kriteria->kode],3,',','.') }}</td>
+                                                @endforeach
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <span class="card-title fw-semibold">Nilai Min-Max</span>
+                                <div class="table-responsive">
+                                    <table class="table mb-4">
+                                        <thead>
+                                            <tr>
+                                                <th>Perbandingan</th>
+                                                @foreach ($kriterias as $kriteria)
+                                                <th>{{ $kriteria->kode }}</th>
+                                                @endforeach
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>MIN</td>
+                                                @foreach ($kriterias as $kriteria)
+                                                <td>{{ number_format($minMaxValues[$kriteria->kode]['min'], 3, ',', '.')
+                                                    }}</td>
+                                                @endforeach
+                                            </tr>
+                                            <tr>
+                                                <td>MAX</td>
+                                                @foreach ($kriterias as $kriteria)
+                                                <td>{{ number_format($minMaxValues[$kriteria->kode]['max'], 3, ',', '.')
+                                                    }}</td>
+                                                @endforeach
+                                            </tr>
+                                            <tr>
+                                                <td>Selisih (MAX - MIN)</td>
+                                                @foreach ($kriterias as $kriteria)
+                                                <td>{{ number_format($minMaxValues[$kriteria->kode]['selisih'], 3, ',',
+                                                    '.')
+                                                    }}</td>
+                                                @endforeach
+                                            </tr>
+                                            <tr>
+                                                <td>Jumlah Selisih</td>
+                                                <td colspan="7">{{ number_format($selisihTotal, 3, ',', '.') }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <span class="card-title fw-semibold">Bobot Akhir Kriteria</span>
+                                <div class="table-responsive">
+                                    <table class="table mb-4">
+                                        <thead>
+                                            <tr>
+                                                @foreach ($kriterias as $kriteria)
+                                                <th>{{ $kriteria->kode }}</th>
+                                                @endforeach
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                @foreach ($kriterias as $kriteria)
+                                                <td>{{ number_format($bobotValues[$kriteria->kode], 3, ',', '.') }}</td>
+                                                @endforeach
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -766,176 +652,119 @@
                     <div class="col-lg-12 order-0">
                         <div class="card border-0 shadow mb-4">
                             <div class="card-body">
-                                @php
-                                // Hitung total nilai untuk setiap kriteria
-                                $totalValues = \App\Models\Kriteria::whereIn('kode',
-                                $kriterias->pluck('kode'))->pluck('nilai', 'id')->toArray();
-
-                                // Hitung Matriks Perbandingan
-                                $comparisons = [];
-                                foreach ($kriterias as $kriteria) {
-                                $comparisons[$kriteria->id] = [];
-                                foreach ($kriterias as $c) {
-                                $comparisons[$kriteria->id][$c->id] = $totalValues[$c->id] /
-                                $totalValues[$kriteria->id];
-                                }
-                                }
-
-                                // Hitung total baris
-                                $rowSums = [];
-                                foreach ($kriterias as $kriteria) {
-                                $rowSums[$kriteria->id] = array_sum($comparisons[$kriteria->id]);
-                                }
-
-                                // Hitung bobot kriteria menggunakan BWM
-                                $bobotKriteria = [];
-                                foreach ($kriterias as $kriteria) {
-                                $bobotKriteria[$kriteria->id] = 0;
-                                foreach ($kriterias as $c) {
-                                $bobotKriteria[$kriteria->id] += $totalValues[$c->id] / $totalValues[$kriteria->id];
-                                }
-                                $bobotKriteria[$kriteria->id] = 1 / $bobotKriteria[$kriteria->id];
-                                }
-
-                                // Normalisasi bobot kriteria
-                                $sumBobot = array_sum($bobotKriteria);
-                                foreach ($bobotKriteria as $id => $value) {
-                                $bobotKriteria[$id] = $value / $sumBobot;
-                                }
-
-                                // Hitung nilai eigen
-                                $eigenValues = [];
-                                $lambdaMax = 0;
-                                $numberOfKriterias = count($kriterias);
-                                foreach ($kriterias as $kriteria) {
-                                $eigenValues[$kriteria->id] = $rowSums[$kriteria->id] *
-                                $bobotKriteria[$kriteria->id];
-                                $lambdaMax += $eigenValues[$kriteria->id];
-                                }
-
-                                // Hitung CI dan CR
-                                $CI = ($lambdaMax - $numberOfKriterias) / ($numberOfKriterias - 1);
-
-                                // Indeks Acak (RI) berdasarkan jumlah kriteria
-                                $RIs = [0, 0 , 0, 0.58, 0.90, 1.12, 1.24, 1.32, 1.41, 1.45, 1.49];
-                                $RI = $RIs[$numberOfKriterias] ?? 0;
-                                $CR = $CI / $RI;
-
-                                // Tentukan apakah konsisten atau tidak
-                                $isConsistent = $CR <= 0.1; @endphp <h6 class="card-title fw-semibold">Best Worst
+                                <h6 class="card-title fw-semibold">Best Worst
                                     Method
-                                    </h6>
-                                    <hr>
-                                    <span class="card-title fw-semibold">Nilai dari Setiap Kriteria</span>
-                                    <div class="table-responsive">
-                                        <table class="table mb-4">
-                                            <thead>
-                                                <tr>
-                                                    @foreach ($kriterias as $kriteria)
-                                                    <th>{{ $kriteria->kode }}</th>
-                                                    @endforeach
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    @foreach ($kriterias as $kriteria)
-                                                    <td>{{ $kriteria->nilai }}</td>
-                                                    @endforeach
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-
-                                    <span class="card-title fw-semibold">Perbandingan Kriteria</span>
-                                    <div class="table-responsive">
-                                        <table class="table mb-4">
-                                            <thead>
-                                                <tr>
-                                                    <th>Kriteria</th>
-                                                    @foreach ($kriterias as $kriteria)
-                                                    <th>{{ $kriteria->kode }}</th>
-                                                    @endforeach
-                                                    <th>Total</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
+                                </h6>
+                                <hr>
+                                <span class="card-title fw-semibold">Nilai dari Setiap Kriteria</span>
+                                <div class="table-responsive">
+                                    <table class="table mb-4">
+                                        <thead>
+                                            <tr>
                                                 @foreach ($kriterias as $kriteria)
-                                                <tr>
-                                                    <td>{{ $kriteria->kode }}</td>
-                                                    @foreach ($kriterias as $c)
-                                                    <td>{{ number_format($comparisons[$kriteria->id][$c->id], 3,
-                                                        ',',
-                                                        '') }}
-                                                    </td>
-                                                    @endforeach
-                                                    <td>{{ number_format($rowSums[$kriteria->id], 3, ',', '') }}
-                                                    </td>
-                                                </tr>
+                                                <th>{{ $kriteria->kode }}</th>
                                                 @endforeach
-                                            </tbody>
-                                        </table>
-                                    </div>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                @foreach ($kriterias as $kriteria)
+                                                <td>{{ $kriteria->nilai }}</td>
+                                                @endforeach
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
 
-                                    <span class="card-title fw-semibold">Bobot Akhir Kriteria</span>
-                                    <div class="table-responsive">
-                                        <table class="table mb-4">
-                                            <thead>
-                                                <tr>
-                                                    <th>Kriteria</th>
-                                                    @foreach ($kriterias as $kriteria)
-                                                    <th>{{ $kriteria->kode }}</th>
-                                                    @endforeach
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td>Bobot</td>
-                                                    @foreach ($kriterias as $kriteria)
-                                                    <td>{{ number_format($bobotKriteria[$kriteria->id], 3, ',', '')
-                                                        }}
-                                                    </td>
-                                                    @endforeach
-                                                </tr>
-                                            </tbody>
-                                            <tfoot style="display: none;">
-                                                <tr>
-                                                    <th>Eigen Value</th>
-                                                    @foreach ($kriterias as $kriteria)
-                                                    <th>{{ number_format($eigenValues[$kriteria->id], 3, ',', '') }}
-                                                    </th>
-                                                    @endforeach
-                                                </tr>
-                                                <tr>
-                                                    <th>Lambda Max</th>
-                                                    <th colspan="{{ count($kriterias) }}">{{
-                                                        number_format($lambdaMax,
-                                                        4,
-                                                        ',', '') }}</th>
-                                                </tr>
-                                                <tr>
-                                                    <th>Consistency Index</th>
-                                                    <th colspan="{{ count($kriterias) }}">{{ number_format($CI, 3,
-                                                        ',',
-                                                        '')
-                                                        }}</th>
-                                                </tr>
-                                                <tr>
-                                                    <th>Ratio Index</th>
-                                                    <th colspan="{{ count($kriterias) }}">{{ number_format($RI, 3,
-                                                        ',',
-                                                        '')
-                                                        }}</th>
-                                                </tr>
-                                                <tr>
-                                                    <th>Consistency Ratio</th>
-                                                    <th>{{ number_format($CR, 3, ',', '') }}</th>
-                                                    <th colspan="{{ count($kriterias) - 1 }}">{{ $isConsistent ?
-                                                        'Konsisten'
-                                                        : 'Tidak Konsisten' }}</th>
-                                                </tr>
-                                            </tfoot>
-                                        </table>
-                                    </div>
+                                <span class="card-title fw-semibold">Matriks Perbandingan</span>
+                                <div class="table-responsive">
+                                    <table class="table mb-4">
+                                        <thead>
+                                            <tr>
+                                                <th>Perbandingan</th>
+                                                @foreach ($kriterias as $kriteria)
+                                                <th>{{ $kriteria->kode }}</th>
+                                                @endforeach
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Best to Others</td>
+                                                @foreach ($kriterias as $kriteria)
+                                                <td>{{number_format($bValues[$kriteria->kode],3,',','.') }}</td>
+                                                @endforeach
+                                            </tr>
+                                            <tr>
+                                                <td>Others to Worst</td>
+                                                @foreach ($kriterias as $kriteria)
+                                                <td>{{number_format($wValues[$kriteria->kode],3,',','.') }}</td>
+                                                @endforeach
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <span class="card-title fw-semibold">Nilai Min-Max</span>
+                                <div class="table-responsive">
+                                    <table class="table mb-4">
+                                        <thead>
+                                            <tr>
+                                                <th>Perbandingan</th>
+                                                @foreach ($kriterias as $kriteria)
+                                                <th>{{ $kriteria->kode }}</th>
+                                                @endforeach
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>MIN</td>
+                                                @foreach ($kriterias as $kriteria)
+                                                <td>{{ number_format($minMaxValues[$kriteria->kode]['min'], 3, ',', '.')
+                                                    }}</td>
+                                                @endforeach
+                                            </tr>
+                                            <tr>
+                                                <td>MAX</td>
+                                                @foreach ($kriterias as $kriteria)
+                                                <td>{{ number_format($minMaxValues[$kriteria->kode]['max'], 3, ',', '.')
+                                                    }}</td>
+                                                @endforeach
+                                            </tr>
+                                            <tr>
+                                                <td>Selisih (MAX - MIN)</td>
+                                                @foreach ($kriterias as $kriteria)
+                                                <td>{{ number_format($minMaxValues[$kriteria->kode]['selisih'], 3, ',',
+                                                    '.')
+                                                    }}</td>
+                                                @endforeach
+                                            </tr>
+                                            <tr>
+                                                <td>Jumlah Selisih</td>
+                                                <td colspan="7">{{ number_format($selisihTotal, 3, ',', '.') }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <span class="card-title fw-semibold">Bobot Akhir Kriteria</span>
+                                <div class="table-responsive">
+                                    <table class="table mb-4">
+                                        <thead>
+                                            <tr>
+                                                @foreach ($kriterias as $kriteria)
+                                                <th>{{ $kriteria->kode }}</th>
+                                                @endforeach
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                @foreach ($kriterias as $kriteria)
+                                                <td>{{ number_format($bobotValues[$kriteria->kode], 3, ',', '.') }}</td>
+                                                @endforeach
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1063,176 +892,119 @@
                     <div class="col-lg-12 order-0">
                         <div class="card border-0 shadow mb-4">
                             <div class="card-body">
-                                @php
-                                // Hitung total nilai untuk setiap kriteria
-                                $totalValues = \App\Models\Kriteria::whereIn('kode',
-                                $kriterias->pluck('kode'))->pluck('nilai', 'id')->toArray();
-
-                                // Hitung Matriks Perbandingan
-                                $comparisons = [];
-                                foreach ($kriterias as $kriteria) {
-                                $comparisons[$kriteria->id] = [];
-                                foreach ($kriterias as $c) {
-                                $comparisons[$kriteria->id][$c->id] = $totalValues[$c->id] /
-                                $totalValues[$kriteria->id];
-                                }
-                                }
-
-                                // Hitung total baris
-                                $rowSums = [];
-                                foreach ($kriterias as $kriteria) {
-                                $rowSums[$kriteria->id] = array_sum($comparisons[$kriteria->id]);
-                                }
-
-                                // Hitung bobot kriteria menggunakan BWM
-                                $bobotKriteria = [];
-                                foreach ($kriterias as $kriteria) {
-                                $bobotKriteria[$kriteria->id] = 0;
-                                foreach ($kriterias as $c) {
-                                $bobotKriteria[$kriteria->id] += $totalValues[$c->id] / $totalValues[$kriteria->id];
-                                }
-                                $bobotKriteria[$kriteria->id] = 1 / $bobotKriteria[$kriteria->id];
-                                }
-
-                                // Normalisasi bobot kriteria
-                                $sumBobot = array_sum($bobotKriteria);
-                                foreach ($bobotKriteria as $id => $value) {
-                                $bobotKriteria[$id] = $value / $sumBobot;
-                                }
-
-                                // Hitung nilai eigen
-                                $eigenValues = [];
-                                $lambdaMax = 0;
-                                $numberOfKriterias = count($kriterias);
-                                foreach ($kriterias as $kriteria) {
-                                $eigenValues[$kriteria->id] = $rowSums[$kriteria->id] *
-                                $bobotKriteria[$kriteria->id];
-                                $lambdaMax += $eigenValues[$kriteria->id];
-                                }
-
-                                // Hitung CI dan CR
-                                $CI = ($lambdaMax - $numberOfKriterias) / ($numberOfKriterias - 1);
-
-                                // Indeks Acak (RI) berdasarkan jumlah kriteria
-                                $RIs = [0, 0 , 0, 0.58, 0.90, 1.12, 1.24, 1.32, 1.41, 1.45, 1.49];
-                                $RI = $RIs[$numberOfKriterias] ?? 0;
-                                $CR = $CI / $RI;
-
-                                // Tentukan apakah konsisten atau tidak
-                                $isConsistent = $CR <= 0.1; @endphp <h6 class="card-title fw-semibold">Best Worst
+                                <h6 class="card-title fw-semibold">Best Worst
                                     Method
-                                    </h6>
-                                    <hr>
-                                    <span class="card-title fw-semibold">Nilai dari Setiap Kriteria</span>
-                                    <div class="table-responsive">
-                                        <table class="table mb-4">
-                                            <thead>
-                                                <tr>
-                                                    @foreach ($kriterias as $kriteria)
-                                                    <th>{{ $kriteria->kode }}</th>
-                                                    @endforeach
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    @foreach ($kriterias as $kriteria)
-                                                    <td>{{ $kriteria->nilai }}</td>
-                                                    @endforeach
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-
-                                    <span class="card-title fw-semibold">Perbandingan Kriteria</span>
-                                    <div class="table-responsive">
-                                        <table class="table mb-4">
-                                            <thead>
-                                                <tr>
-                                                    <th>Kriteria</th>
-                                                    @foreach ($kriterias as $kriteria)
-                                                    <th>{{ $kriteria->kode }}</th>
-                                                    @endforeach
-                                                    <th>Total</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
+                                </h6>
+                                <hr>
+                                <span class="card-title fw-semibold">Nilai dari Setiap Kriteria</span>
+                                <div class="table-responsive">
+                                    <table class="table mb-4">
+                                        <thead>
+                                            <tr>
                                                 @foreach ($kriterias as $kriteria)
-                                                <tr>
-                                                    <td>{{ $kriteria->kode }}</td>
-                                                    @foreach ($kriterias as $c)
-                                                    <td>{{ number_format($comparisons[$kriteria->id][$c->id], 3,
-                                                        ',',
-                                                        '') }}
-                                                    </td>
-                                                    @endforeach
-                                                    <td>{{ number_format($rowSums[$kriteria->id], 3, ',', '') }}
-                                                    </td>
-                                                </tr>
+                                                <th>{{ $kriteria->kode }}</th>
                                                 @endforeach
-                                            </tbody>
-                                        </table>
-                                    </div>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                @foreach ($kriterias as $kriteria)
+                                                <td>{{ $kriteria->nilai }}</td>
+                                                @endforeach
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
 
-                                    <span class="card-title fw-semibold">Bobot Akhir Kriteria</span>
-                                    <div class="table-responsive">
-                                        <table class="table mb-4">
-                                            <thead>
-                                                <tr>
-                                                    <th>Kriteria</th>
-                                                    @foreach ($kriterias as $kriteria)
-                                                    <th>{{ $kriteria->kode }}</th>
-                                                    @endforeach
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td>Bobot</td>
-                                                    @foreach ($kriterias as $kriteria)
-                                                    <td>{{ number_format($bobotKriteria[$kriteria->id], 3, ',', '')
-                                                        }}
-                                                    </td>
-                                                    @endforeach
-                                                </tr>
-                                            </tbody>
-                                            <tfoot style="display: none;">
-                                                <tr>
-                                                    <th>Eigen Value</th>
-                                                    @foreach ($kriterias as $kriteria)
-                                                    <th>{{ number_format($eigenValues[$kriteria->id], 3, ',', '') }}
-                                                    </th>
-                                                    @endforeach
-                                                </tr>
-                                                <tr>
-                                                    <th>Lambda Max</th>
-                                                    <th colspan="{{ count($kriterias) }}">{{
-                                                        number_format($lambdaMax,
-                                                        4,
-                                                        ',', '') }}</th>
-                                                </tr>
-                                                <tr>
-                                                    <th>Consistency Index</th>
-                                                    <th colspan="{{ count($kriterias) }}">{{ number_format($CI, 3,
-                                                        ',',
-                                                        '')
-                                                        }}</th>
-                                                </tr>
-                                                <tr>
-                                                    <th>Ratio Index</th>
-                                                    <th colspan="{{ count($kriterias) }}">{{ number_format($RI, 3,
-                                                        ',',
-                                                        '')
-                                                        }}</th>
-                                                </tr>
-                                                <tr>
-                                                    <th>Consistency Ratio</th>
-                                                    <th>{{ number_format($CR, 3, ',', '') }}</th>
-                                                    <th colspan="{{ count($kriterias) - 1 }}">{{ $isConsistent ?
-                                                        'Konsisten'
-                                                        : 'Tidak Konsisten' }}</th>
-                                                </tr>
-                                            </tfoot>
-                                        </table>
-                                    </div>
+                                <span class="card-title fw-semibold">Matriks Perbandingan</span>
+                                <div class="table-responsive">
+                                    <table class="table mb-4">
+                                        <thead>
+                                            <tr>
+                                                <th>Perbandingan</th>
+                                                @foreach ($kriterias as $kriteria)
+                                                <th>{{ $kriteria->kode }}</th>
+                                                @endforeach
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Best to Others</td>
+                                                @foreach ($kriterias as $kriteria)
+                                                <td>{{number_format($bValues[$kriteria->kode],3,',','.') }}</td>
+                                                @endforeach
+                                            </tr>
+                                            <tr>
+                                                <td>Others to Worst</td>
+                                                @foreach ($kriterias as $kriteria)
+                                                <td>{{number_format($wValues[$kriteria->kode],3,',','.') }}</td>
+                                                @endforeach
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <span class="card-title fw-semibold">Nilai Min-Max</span>
+                                <div class="table-responsive">
+                                    <table class="table mb-4">
+                                        <thead>
+                                            <tr>
+                                                <th>Perbandingan</th>
+                                                @foreach ($kriterias as $kriteria)
+                                                <th>{{ $kriteria->kode }}</th>
+                                                @endforeach
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>MIN</td>
+                                                @foreach ($kriterias as $kriteria)
+                                                <td>{{ number_format($minMaxValues[$kriteria->kode]['min'], 3, ',', '.')
+                                                    }}</td>
+                                                @endforeach
+                                            </tr>
+                                            <tr>
+                                                <td>MAX</td>
+                                                @foreach ($kriterias as $kriteria)
+                                                <td>{{ number_format($minMaxValues[$kriteria->kode]['max'], 3, ',', '.')
+                                                    }}</td>
+                                                @endforeach
+                                            </tr>
+                                            <tr>
+                                                <td>Selisih (MAX - MIN)</td>
+                                                @foreach ($kriterias as $kriteria)
+                                                <td>{{ number_format($minMaxValues[$kriteria->kode]['selisih'], 3, ',',
+                                                    '.')
+                                                    }}</td>
+                                                @endforeach
+                                            </tr>
+                                            <tr>
+                                                <td>Jumlah Selisih</td>
+                                                <td colspan="7">{{ number_format($selisihTotal, 3, ',', '.') }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <span class="card-title fw-semibold">Bobot Akhir Kriteria</span>
+                                <div class="table-responsive">
+                                    <table class="table mb-4">
+                                        <thead>
+                                            <tr>
+                                                @foreach ($kriterias as $kriteria)
+                                                <th>{{ $kriteria->kode }}</th>
+                                                @endforeach
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                @foreach ($kriterias as $kriteria)
+                                                <td>{{ number_format($bobotValues[$kriteria->kode], 3, ',', '.') }}</td>
+                                                @endforeach
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>
